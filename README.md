@@ -30,6 +30,23 @@ In private mode that is all: no miner, Bittensor wallet or hotkey. In public mod
 
 The key is read from the environment or from `.env` in the directory where you run the command. It is stored unencrypted, so use a key made for this relayer, keep only what gas needs on it, and never commit `.env` (it is in `.gitignore`).
 
+## Run with Docker
+
+From the root of the parent repository, set the key in `relayer/.env` as above and enable the service in the root `.env`:
+
+```sh
+COMPOSE_PROFILES=relayer
+```
+
+```sh
+docker compose up -d --build relayer
+docker compose logs -f relayer
+```
+
+With that line, `docker compose build` and `docker compose up -d` include the relayer. Without it they leave it out. Removing the line does not stop a container that is already running: run `docker compose --profile relayer rm -sf relayer`. After a change to `relayer/.env`, run `docker compose up -d relayer` again.
+
+The container gets the key as an environment variable, which anyone with access to Docker on the host can read. The image has no Bittensor wallet, so it serves private mode only. Run one relayer per key: stop any other copy that uses the same one.
+
 ## Development
 
 `python -m unittest discover -s tests`. The tests are offline.
