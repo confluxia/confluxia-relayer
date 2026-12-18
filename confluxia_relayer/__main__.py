@@ -38,12 +38,12 @@ def open_hotkey(args):
 def step(args, rpc, account, hotkeys):
     """Poll once. Return what the relayer is doing, and the transaction if it sent one."""
     state = api("relay")
-    if not state["open"]:
-        return "Relaying is switched off by the admin. Waiting.", None
     if state["mode"] == "private":
         if state["private_relayer"] != account.address.lower():
             return "Relaying is private, and this is not the private relayer. Waiting.", None
         job, status = private_poll(account), "Serving as the private relayer."
+    elif not state["open"]:
+        return "Relaying is switched off by the admin. Waiting.", None
     else:
         if not hotkeys:
             hotkeys.append(open_hotkey(args))

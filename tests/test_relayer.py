@@ -1,3 +1,5 @@
+import os
+import tempfile
 import time
 import unittest
 from types import SimpleNamespace
@@ -30,6 +32,11 @@ class TestRelayer(unittest.TestCase):
         self.evm.send_transaction.return_value = dict(tx_hash="0xabc", success=True)
 
     def test_key_from_environment(self):
+        # A .env in the working directory, with a real key, must not reach the test.
+        empty = tempfile.TemporaryDirectory()
+        self.addCleanup(empty.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(empty.name)
         for value in (self.account.key.hex(), "0x" + self.account.key.hex().removeprefix("0x")):
             with patch.dict("os.environ", {KEY_SETTING: value}):
                 self.assertEqual(operator_account().address, self.account.address)

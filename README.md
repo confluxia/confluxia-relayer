@@ -6,7 +6,7 @@ The backend checks each proof before handing it out. A proof names the recipient
 
 ## Modes
 
-An admin picks the mode on the web app's Admin page.
+An admin picks the mode on the web app's Admin page. The on/off switch there only stops public mode.
 
 - **Private:** every withdrawal goes to one relayer, the address the admin set. It needs only its EVM private key and TAO for gas: no miner, stake or opt-in. It earns the relay fee, not subnet rewards.
 - **Public:** miners relay. The backend picks one at random for each withdrawal, with a chance in proportion to its staked alpha. With the [miner CLI](../miner/README.md): register the hotkey, `confluxia link` the operator address, `confluxia stake` and `confluxia enable-relayer`. Keep TAO on the operator address for gas.
