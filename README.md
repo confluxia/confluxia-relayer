@@ -8,7 +8,7 @@ The backend checks each proof before handing it out. A proof names the recipient
 
 An admin picks the mode on the web app's Admin page.
 
-- **Private:** every withdrawal goes to one relayer, the address the admin set. It needs only its EVM key and TAO for gas: no hotkey, stake or opt-in. It earns the relay fee, not subnet rewards.
+- **Private:** every withdrawal goes to one relayer, the address the admin set. It needs only its EVM private key and TAO for gas: no miner, stake or opt-in. It earns the relay fee, not subnet rewards.
 - **Public:** miners relay. The backend picks one at random for each withdrawal, with a chance in proportion to its staked alpha. With the [miner CLI](../miner/README.md): register the hotkey, `confluxia link` the operator address, `confluxia stake` and `confluxia enable-relayer`. Keep TAO on the operator address for gas.
 
 The relayer reads the mode from the backend and follows a change by itself.
@@ -19,12 +19,16 @@ The relayer reads the mode from the backend and follows a change by itself.
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-confluxia-relayer --wallet miner --evm-key default --hotkey default
+cp .env.example .env    # then set CONFLUXIA_EVM_PRIVATE_KEY in .env
+chmod 600 .env
+confluxia-relayer
 ```
 
-It asks for the EVM key's password once, then polls every 5 seconds until you stop it. `--hotkey` matters only in public mode. `--max-gas-tao` (default 0.01) is the most gas paid for one withdrawal, and `--once` stops after one. Stop it before `confluxia request-exit`.
+It polls every 5 seconds until you stop it. `--max-gas-tao` (default 0.01) is the most gas paid for one withdrawal, and `--once` stops after one.
 
-The operator key stays on this machine and pays gas, so keep only what gas needs on it.
+In private mode that is all: no miner, Bittensor wallet or hotkey. In public mode the relayer is a miner's, so also pass `--wallet` and `--hotkey` (or set `CONFLUXIA_WALLET` and `CONFLUXIA_HOTKEY`), and stop it before `confluxia request-exit`.
+
+The key is read from the environment or from `.env` in the directory where you run the command. It is stored unencrypted, so use a key made for this relayer, keep only what gas needs on it, and never commit `.env` (it is in `.gitignore`).
 
 ## Development
 

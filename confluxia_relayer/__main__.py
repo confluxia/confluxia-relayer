@@ -10,7 +10,7 @@ from eth_utils import to_checksum_address
 
 from .api import api, miner_poll, private_poll
 from .jobs import calldata, submit
-from .settings import CHAIN, HOTKEY, MANAGER, NETUID, NETWORK, ORIGIN, WALLET, WALLET_PATH, Error, key_name
+from .settings import CHAIN, HOTKEY, MANAGER, NETUID, NETWORK, ORIGIN, WALLET, WALLET_PATH, Error, key_name, operator_account
 
 POLL_SECONDS = 5  # The backend counts a relayer as offline after 30 seconds without a poll.
 
@@ -18,10 +18,9 @@ POLL_SECONDS = 5  # The backend counts a relayer as offline after 30 seconds wit
 def parser():
     cli = argparse.ArgumentParser(
         prog="confluxia-relayer", description=f"Submit users' withdrawals for a fee · Bittensor {NETWORK} ({CHAIN})")
-    cli.add_argument("--wallet", type=key_name, default=WALLET, help="Bittensor wallet name (default: %(default)s)")
+    cli.add_argument("--wallet", type=key_name, default=WALLET, help="Miner wallet, only used in public mode (default: %(default)s)")
     cli.add_argument("--hotkey", type=key_name, default=HOTKEY, help="Miner hotkey, only used in public mode (default: %(default)s)")
-    cli.add_argument("--wallet-path", default=WALLET_PATH, help="Wallet directory (default: %(default)s)")
-    cli.add_argument("--evm-key", type=key_name, default="default", help="EVM keystore of the operator (default: %(default)s)")
+    cli.add_argument("--wallet-path", default=WALLET_PATH, help="Wallet directory, only used in public mode (default: %(default)s)")
     cli.add_argument("--manager", default=MANAGER, help="RelayerManager address (default: %(default)s)")
     cli.add_argument("--max-gas-tao", type=Decimal, default=Decimal("0.01"), help="Most gas per withdrawal (default: %(default)s)")
     cli.add_argument("--once", action="store_true", help="Handle at most one withdrawal, then stop")
@@ -57,12 +56,7 @@ def step(args, rpc, account, hotkeys):
 def main():
     args = parser().parse_args()
     try:
-        path = str(Path(args.wallet_path).expanduser())
-        try:
-            account = bt.evm.unlock_evm_key(args.evm_key, args.wallet, path)
-        except (ValueError, FileNotFoundError) as exc:
-            raise Error(f"Cannot unlock EVM key '{args.evm_key}' of wallet '{args.wallet}'. Check the password, or "
-                        "pass --evm-key. `btcli evm key list --wallet NAME` shows your keys.") from exc
+        account = operator_account()
         rpc = bt.evm.EvmRpc(ORIGIN + "/rpc")
         if rpc.chain_id() != CHAIN or int(rpc.call("eth_call", [
                 {"to": to_checksum_address(args.manager), "data": calldata("NETUID()")}, "latest"]), 16) != NETUID:

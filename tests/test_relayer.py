@@ -8,7 +8,7 @@ from eth_utils import keccak
 
 from confluxia_relayer.__main__ import parser, step
 from confluxia_relayer.jobs import WITHDRAW, calldata, submit, validate, verify
-from confluxia_relayer.settings import CHAIN, MANAGER, Error
+from confluxia_relayer.settings import CHAIN, KEY_SETTING, MANAGER, Error, operator_account
 
 POOL = "0xd1b87d78700ad562921ffe11b84c4c24539aebbd"
 
@@ -28,6 +28,16 @@ class TestRelayer(unittest.TestCase):
         self.evm, self.rpc = MagicMock(), MagicMock()
         self.evm.prepare_transaction.return_value = SimpleNamespace(gas=1, gas_price_wei=1, chain_id=CHAIN)
         self.evm.send_transaction.return_value = dict(tx_hash="0xabc", success=True)
+
+    def test_key_from_environment(self):
+        for value in (self.account.key.hex(), "0x" + self.account.key.hex().removeprefix("0x")):
+            with patch.dict("os.environ", {KEY_SETTING: value}):
+                self.assertEqual(operator_account().address, self.account.address)
+        for bad in ("", "secretvalue", "0" * 64):
+            with patch.dict("os.environ", {KEY_SETTING: bad}), self.assertRaises(Error) as caught:
+                operator_account()
+            if bad:
+                self.assertNotIn(bad, str(caught.exception))
 
     def test_only_the_assigned_withdrawal_is_accepted(self):
         job, data = assignment(self.account.address)

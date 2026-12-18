@@ -1,7 +1,9 @@
-"""Network and key name settings from the environment or .env."""
+"""Network and key settings from the environment or .env."""
 import os
 import re
 from pathlib import Path
+
+from eth_account import Account
 
 ORIGIN = "https://app.confluxia.io"
 NETWORKS = {945: "test", 964: "finney"}
@@ -13,6 +15,9 @@ POOLS = {  # Address to denomination in wei. Retired pools are included: their n
     "0xbc16c380eba8c054f37e12a37d039e6c6a1f41f1": 10**20,
     "0x59f9e2c91fdb976d2019ec727e686a78b6fa2be2": 10**21,
 }
+
+
+KEY_SETTING = "CONFLUXIA_EVM_PRIVATE_KEY"
 
 
 class Error(Exception):
@@ -34,6 +39,19 @@ def key_name(value):
     if not re.fullmatch(r"[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", value):
         raise ValueError("Use a wallet or key name, not a path.")
     return value
+
+
+def operator_account():
+    """The relayer's EVM account from its private key. The key is never printed, not even a malformed one."""
+    key = raw_setting(KEY_SETTING).removeprefix("0x")
+    if not key:
+        raise Error(f"Set {KEY_SETTING} in the environment or in .env to the relayer's EVM private key.")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", key):
+        raise Error(f"{KEY_SETTING} must be 64 hex characters, with or without 0x.")
+    try:
+        return Account.from_key(bytes.fromhex(key))
+    except ValueError:
+        raise Error(f"{KEY_SETTING} is not a valid private key.") from None
 
 
 def number(name, default):
