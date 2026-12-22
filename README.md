@@ -9,7 +9,7 @@ The backend checks each proof before handing it out. A proof names the recipient
 An admin picks the mode on the web app's Admin page. The on/off switch there only stops public mode.
 
 - **Private:** every withdrawal goes to one relayer, the address the admin set. It needs only its EVM private key and TAO for gas: no miner, stake or opt-in. It earns the relay fee, not subnet rewards.
-- **Public:** miners relay. The backend picks one at random for each withdrawal, with a chance in proportion to its staked alpha. With the [miner CLI](../miner/README.md): register the hotkey, `confluxia link` the operator address, `confluxia stake` and `confluxia enable-relayer`. Keep TAO on the operator address for gas. The web app's Relayer page can also stake, exit and switch relaying on or off.
+- **Public:** miners relay. The backend picks one at random for each withdrawal, with a chance in proportion to its staked alpha. With the [miner CLI](../../bittensor/miner/README.md): register the hotkey, `confluxia link` the operator address, `confluxia stake` and `confluxia enable-relayer`. Keep TAO on the operator address for gas. The web app's Relayer page can also stake, exit and switch relaying on or off.
 
 The relayer reads the mode from the backend and follows a change by itself.
 
@@ -32,7 +32,7 @@ The key is read from the environment or from `.env` in the directory where you r
 
 ## Run with Docker
 
-From the root of the parent repository, set the key in `relayer/.env` as above and enable the service in the root `.env`:
+From the root of the repository, set the key in `apps/relayer/.env` as above and enable the service in the root `.env`:
 
 ```sh
 COMPOSE_PROFILES=relayer
@@ -43,7 +43,7 @@ docker compose up -d --build relayer
 docker compose logs -f relayer
 ```
 
-With that line, `docker compose build` and `docker compose up -d` include the relayer. Without it they leave it out. Removing the line does not stop a container that is already running: run `docker compose --profile relayer rm -sf relayer`. After a change to `relayer/.env`, run `docker compose up -d relayer` again.
+With that line, `docker compose build` and `docker compose up -d` include the relayer. Without it they leave it out. Removing the line does not stop a container that is already running: run `docker compose --profile relayer rm -sf relayer`. After a change to `apps/relayer/.env`, run `docker compose up -d relayer` again.
 
 The container gets the key as an environment variable, which anyone with access to Docker on the host can read. The image has no Bittensor wallet, so it serves private mode only. Run one relayer per key: stop any other copy that uses the same one.
 
