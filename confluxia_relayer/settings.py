@@ -5,7 +5,6 @@ from pathlib import Path
 
 from eth_account import Account
 
-ORIGIN = "https://app.confluxia.io"
 NETWORKS = {945: "test", 964: "finney"}
 MANAGER = "0x65EdaFF20C2d253Ff229B0d10efeD72d0b7EB1FC"
 POOLS = {  # Address to denomination in wei. Retired pools are included: their notes can still be withdrawn.
@@ -71,3 +70,16 @@ NETWORK = NETWORKS[CHAIN]
 WALLET = raw_setting("CONFLUXIA_WALLET") or "miner"
 HOTKEY = raw_setting("CONFLUXIA_HOTKEY") or "default"
 WALLET_PATH = raw_setting("CONFLUXIA_WALLET_PATH") or "~/.bittensor/wallets"
+
+
+def url_setting(name, default):
+    """An http(s) base URL from NAME, without a trailing slash."""
+    value = raw_setting(name).rstrip("/") or default
+    if not re.fullmatch(r"https?://[^\s/?#]+(/[^\s?#]*)?", value):
+        raise SystemExit(f"Error: {name} must be an http:// or https:// URL.")
+    return value
+
+
+# The backend, which is also the audience of signed messages, and the EVM RPC node.
+ORIGIN = url_setting("CONFLUXIA_API_URL", "https://app.confluxia.io")
+RPC_URL = url_setting("CONFLUXIA_RPC_URL", ORIGIN + "/rpc")

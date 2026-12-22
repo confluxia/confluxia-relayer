@@ -10,7 +10,7 @@ from eth_utils import to_checksum_address
 
 from .api import api, miner_poll, private_poll
 from .jobs import calldata, submit
-from .settings import CHAIN, HOTKEY, MANAGER, NETUID, NETWORK, ORIGIN, WALLET, WALLET_PATH, Error, key_name, operator_account
+from .settings import CHAIN, HOTKEY, MANAGER, NETUID, NETWORK, ORIGIN, RPC_URL, WALLET, WALLET_PATH, Error, key_name, operator_account
 
 POLL_SECONDS = 5  # The backend counts a relayer as offline after 30 seconds without a poll.
 
@@ -57,11 +57,11 @@ def main():
     args = parser().parse_args()
     try:
         account = operator_account()
-        rpc = bt.evm.EvmRpc(ORIGIN + "/rpc")
+        rpc = bt.evm.EvmRpc(RPC_URL)
         if rpc.chain_id() != CHAIN or int(rpc.call("eth_call", [
                 {"to": to_checksum_address(args.manager), "data": calldata("NETUID()")}, "latest"]), 16) != NETUID:
             raise Error("Wrong chain or manager subnet.")
-        print(f"Relayer {account.address} on {ORIGIN}.", flush=True)
+        print(f"Relayer {account.address} on {ORIGIN}, RPC {RPC_URL}.", flush=True)
         hotkeys, last = [], None
         while True:
             try:
