@@ -30,6 +30,21 @@ In private mode that is all: no miner, Bittensor wallet or hotkey. In public mod
 
 The key is read from the environment or from `.env` in the directory where you run the command. It is stored unencrypted, so use a key made for this relayer, keep only what gas needs on it, and never commit `.env` (it is in `.gitignore`).
 
+## Settings
+
+Read from the environment, or from `.env` in the directory where you run the command. Environment variables win. See [.env.example](.env.example).
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `CONFLUXIA_EVM_PRIVATE_KEY` | none, required | The relayer's EVM key. It pays the gas. |
+| `CONFLUXIA_CHAIN_ID` | `945` | `945` is testnet, `964` is mainnet |
+| `CONFLUXIA_NETUID` | `727` | The relayer manager's subnet. The relayer checks it against the manager. |
+| `CONFLUXIA_API_URL` | `https://app.confluxia.io` | The Confluxia backend that hands out the jobs. Signed messages name it, so it must match the backend's `AUTH_AUDIENCE`. |
+| `CONFLUXIA_RPC_URL` | `CONFLUXIA_API_URL` + `/rpc` | The EVM JSON-RPC endpoint that sends the withdrawals |
+| `CONFLUXIA_WALLET`, `CONFLUXIA_HOTKEY`, `CONFLUXIA_WALLET_PATH` | `miner`, `default`, `~/.bittensor/wallets` | Public mode only: the miner's hotkey |
+
+The relayer prints both URLs when it starts.
+
 ## Run with Docker
 
 From the root of the repository, set the key in `apps/relayer/.env` as above and enable the service in the root `.env`:
